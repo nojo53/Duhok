@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#8b0000">
+<title>DUHOK FC | Light Show</title>
+<style>
+:root{--red:#a40000;--dark:#101014;--gold:#e8c76a;--panel:#1b1b22;--muted:#b9b9c2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#3b0909,#101014 55%);color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{text-align:center;padding:30px 16px 18px} .crest{width:76px;height:76px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;margin:auto auto 12px;font-weight:900;color:var(--gold);letter-spacing:1px}
+h1{margin:0;font-size:clamp(26px,7vw,40px);letter-spacing:1px}header p{color:var(--muted);margin:8px 0}
+main{max-width:760px;margin:auto;padding:12px 16px 40px}.tabs{display:flex;gap:8px;margin:12px 0 18px}.tabs button{flex:1}
+.card{background:rgba(27,27,34,.96);border:1px solid #393943;border-radius:18px;padding:20px;margin:12px 0;box-shadow:0 12px 35px #0005}
+h2{margin:0 0 12px;color:var(--gold);font-size:21px}p{line-height:1.55;color:#e1e1e7}
+button{border:0;border-radius:12px;padding:14px 16px;font-size:16px;font-weight:800;cursor:pointer}
+.primary{background:var(--red);color:white}.secondary{background:#33333d;color:white}.stop{background:#4a4a55;color:white}.gold{background:var(--gold);color:#1a1111}
+button:disabled{opacity:.45;cursor:not-allowed}input[type=password],input[type=text]{width:100%;padding:14px;border-radius:10px;border:1px solid #555;background:#101014;color:#fff;font-size:16px;margin:8px 0 12px}
+label{display:flex;gap:10px;align-items:flex-start;color:#eee;line-height:1.5;margin:14px 0}input[type=checkbox]{width:20px;height:20px;flex:none;margin-top:2px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.status{padding:12px;border-radius:10px;background:#101014;color:var(--gold);margin-top:12px;min-height:46px}
+.small{font-size:13px;color:var(--muted)}.hidden{display:none!important}
+#screenFlash{position:fixed;inset:0;background:#fff;z-index:10;display:none;pointer-events:none}
+footer{text-align:center;padding:18px;color:#aaa;font-size:12px}
+</style>
+</head>
+<body>
+<div id="screenFlash"></div>
+<header><div class="crest">DUHOK</div><h1>DUHOK FC LIGHT SHOW</h1><p>One team. One crowd. One light.</p></header>
+<main>
+<div class="tabs"><button class="primary" id="fanTab">FAN / بەشداربوون</button><button class="secondary" id="adminTab">ADMIN</button></div>
+<section class="card" id="fanPanel">
+<h2>Join the light show</h2>
+<p>Read and accept before joining. Your phone may display a synchronized full-screen light when the show starts.</p>
+<label><input id="consent" type="checkbox"><span>I agree to participate and understand that the website can only use features supported by my phone and browser.</span></label>
+<button class="primary" id="joinBtn" disabled>AGREE & JOIN</button>
+<div class="status" id="fanStatus">Not joined yet.</div>
+<p class="small">iPhone note: iOS Safari websites generally cannot remotely switch the camera flashlight on/off. This page uses a screen-light effect instead. Keep this page open and your screen awake during the show.</p>
+</section>
+<section class="card hidden" id="adminPanel">
+<h2>DUHOK ADMIN</h2>
+<p class="small">Admin controls require a configured secure realtime backend before they can control participants on other phones.</p>
+<label for="adminPin">Admin access code</label>
+<input id="adminPin" type="password" placeholder="Enter admin code">
+<button class="gold" id="loginBtn">ADMIN LOGIN</button>
+<div id="controls" class="hidden">
+<div class="actions"><button class="primary" id="startBtn">START SHOW</button><button class="stop" id="stopBtn">STOP SHOW</button></div>
+<div class="status" id="adminStatus">Demo controls only — no live server connected.</div>
+</div>
+</section>
+<section class="card">
+<h2>How it works</h2>
+<p>Fans open the same link, accept participation, and keep this page open. The live admin broadcast requires a realtime backend. GitHub Pages hosts the website files only; it does not provide live cross-device messaging or secure admin authentication.</p>
+</section>
+</main>
+<footer>DUHOK FC • Fan light experience</footer>
+<script>
+const fanTab=document.getElementById('fanTab'),adminTab=document.getElementById('adminTab');
+const fanPanel=document.getElementById('fanPanel'),adminPanel=document.getElementById('adminPanel');
+fanTab.onclick=()=>{fanPanel.classList.remove('hidden');adminPanel.classList.add('hidden');fanTab.className='primary';adminTab.className='secondary'};
+adminTab.onclick=()=>{adminPanel.classList.remove('hidden');fanPanel.classList.add('hidden');adminTab.className='primary';fanTab.className='secondary'};
+const consent=document.getElementById('consent'),joinBtn=document.getElementById('joinBtn');
+consent.onchange=()=>joinBtn.disabled=!consent.checked;
+joinBtn.onclick=()=>{document.getElementById('fanStatus').textContent='You joined. Keep this page open during the show.';joinBtn.textContent='JOINED';joinBtn.disabled=true};
+document.getElementById('loginBtn').onclick=()=>{
+  document.getElementById('fanStatus').textContent=''; 
+  document.getElementById('controls').classList.remove('hidden');
+  document.getElementById('adminStatus').textContent='Demo mode only. Configure secure backend before public use.';
+};
+const flash=document.getElementById('screenFlash');
+let flashTimer;
+function screenOn(){flash.style.display='block';clearTimeout(flashTimer);flashTimer=setTimeout(()=>flash.style.display='none',900)}
+document.getElementById('startBtn').onclick=()=>{screenOn();document.getElementById('adminStatus').textContent='Local screen-light demo started. This does not reach other phones.'};
+document.getElementById('stopBtn').onclick=()=>{flash.style.display='none';clearTimeout(flashTimer);document.getElementById('adminStatus').textContent='Local demo stopped. This does not reach other phones.'};
+</script>
+</body></html>
